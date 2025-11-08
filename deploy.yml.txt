@@ -1,0 +1,28 @@
+- hosts: k8s
+  become: yes
+  tasks:
+    - name: Install dependencies
+      apt:
+        name:
+          - docker.io
+          - kubeadm
+          - kubectl
+          - minikube
+        state: present
+        update_cache: yes
+
+    - name: Start Minikube
+      shell: minikube start --driver=docker
+
+    - name: Deploy Backend to Kubernetes
+      shell: kubectl apply -f ~/travel-booking-k8s-ansible/k8s/backend-deployment.yml
+
+    - name: Deploy Frontend to Kubernetes
+      shell: kubectl apply -f ~/travel-booking-k8s-ansible/k8s/frontend-deployment.yml
+
+    - name: Verify services
+      shell: kubectl get all
+      register: output
+
+    - debug:
+        var: output.stdout_lines
